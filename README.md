@@ -18,15 +18,16 @@ This project cleans and analyses **real** village-level soil test data from the 
 
 `Soil_Health_Card_Nutrient_Status_Analysis.ipynb`
 
-1. **Chunked loading:** reads the 1.2 GB file in 500,000-row chunks and keeps one state (`STATE = "Telangana"`), giving 17,342 rows. It saves the state extract so the analysis can be re-run without the full file.
-2. **Standardisation:** trims and unifies place names (state, district, block, village), maps nutrient names to standard short names (OC, N, P, K, S, Zn, B, Fe, Cu, Mn, pH, EC) and unifies rating labels.
-3. **Duplicates:** removes exact repeats of village + year + nutrient + rating and reports conflicting duplicates.
-4. **Validation:** checks for negative and blank values, and detects whether `value` holds counts or percentages (here: counts).
-5. **Coverage:** villages without an organic carbon result are treated as gaps, not as Low.
-6. **Logging:** every cleaning step and the number of rows it affected are logged to `cleaning_log.csv`.
-7. **SOC status:** share of results rated Low / Medium / High by district and by block, with a Nutrient Index Value.
-8. **Hotspots:** villages where at least half of the organic carbon results are rated Low (only villages with 10+ results are counted).
-9. **Other parameters:** the status of all 12 soil parameters, correlations between village-level Low shares, and soil pH and salinity classes.
+The notebook follows a simple step-by-step EDA flow, with an **Observations** note after each step:
+
+1. **Import libraries:** pandas, NumPy, Matplotlib, Seaborn.
+2. **Load the data in chunks:** reads the 1.2 GB file 500,000 rows at a time and keeps only Telangana, giving 17,342 rows. It saves the Telangana extract so the analysis can be re-run without the full file.
+3. **Understand the data:** `head`, `shape`, `info`, `describe`, unique values, the rating scale each parameter uses, and a check showing that `value` holds counts, not percentages.
+4. **Data cleaning:** missing values, standardised place names, nutrient names mapped to short names (OC, N, P, K, S, Zn, B, Fe, Cu, Mn, pH, EC), duplicates removed, values validated, and every step logged to `cleaning_log.csv`.
+5. **Feature engineering:** counts turned into the percentage of results in each rating for every village.
+6. **EDA:** status of all 12 parameters with Nutrient Index Values; organic carbon by district and by block; hotspot villages; correlation between nutrients; pH and salinity; change over time.
+7. **Save outputs:** the CSV files and figures listed below.
+8. **Conclusion and limitations.**
 
 **Nutrient Index Value** = (1 × Low% + 2 × Medium% + 3 × High%) / 100. Below 1.67 is low fertility, 1.67–2.33 medium, above 2.33 high. It applies only to parameters rated Low / Medium / High (OC, N, P, K). The micronutrients, pH and EC use other rating classes, so their index is left blank.
 
@@ -58,7 +59,7 @@ Yellow cells are inputs (sampling status, dates, field officer, thresholds). Eve
 
 1. `pip install -r requirements.txt`
 2. Open `Soil_Health_Card_Nutrient_Status_Analysis.ipynb` and choose **Run All**. It runs on the included Telangana extract.
-3. To analyse another state, download the full CSV from the dataset page, save it next to the notebook as `soil_health_card.csv`, set `STATE`, and run all cells.
+3. To run it on the full national file, download the CSV from the dataset page, save it next to the notebook as `soil_health_card.csv`, and run all cells. The notebook will read it in chunks.
 
 ## Outputs
 
